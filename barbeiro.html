@@ -79,7 +79,14 @@ header{text-align:center}
 
 /* iPhone dá zoom automático em campos com letra menor que 16px: fixa 16px */
 input,select,textarea{font-size:16px!important}
-</style></head><body>
+</style><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda Barbeiro">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+</head><body>
 <div class="pole"></div>
 <main>
 <header><h1 id="nome"></h1><div id="logo">💈</div></header>
@@ -484,4 +491,5 @@ SB.auth.onAuthStateChange((ev)=>{if(ev==="PASSWORD_RECOVERY")novaSenha()});
  barbLogin();
 })();
 </script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
 </body></html>

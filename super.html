@@ -20,7 +20,14 @@ small{color:var(--mut)}
 .tag{display:inline-block;padding:2px 8px;border-radius:20px;border:1px solid var(--ln);font-size:.8rem}
 #msg{color:#ff9d8f;min-height:1.5em}
 .ok{color:#8fd19e}
-</style></head><body>
+</style><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda Barbeiro">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+</head><body>
 <main>
 <h1>Gestão de parceiros</h1>
 
@@ -117,4 +124,5 @@ $("sair").onclick=async()=>{await SB.auth.signOut();mostra("entrar")};
  if(session)carregar();else mostra("entrar");
 })();
 </script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
 </body></html>
