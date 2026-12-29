@@ -169,9 +169,9 @@ input,select,textarea{font-size:16px!important}
 <meta name="theme-color" content="#0b0b0d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Agenda Barbeiro">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-title" content="Barbearia">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-cliente-192.png">
+<link rel="apple-touch-icon" href="icon-cliente-512.png">
 </head><body>
 
 <main>
@@ -228,7 +228,7 @@ function topo(){
  $("ig").href=B.ig||"https://instagram.com";
  $("mapa").hidden=!B.endereco;$("mapa").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(B.endereco||"");
  $("wz").href="https://wa.me/?text="+encodeURIComponent("Agende seu horário em "+B.nome+": "+BASE+"?b="+B.id);
- $("logo").innerHTML=B.logo?`<img src="${B.logo}" alt="Logo">`:"💈";
+ $("logo").innerHTML=B.logo?`<img src="${B.logo}" alt="Logo">`:`<img src="logo-cliente.png" alt="Logo">`;
  $("fotos").innerHTML=(B.fotos||[]).map(f=>`<img src="${f}" alt="Trabalho">`).join("");
 }
 async function carregar(){

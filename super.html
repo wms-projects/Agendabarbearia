@@ -20,16 +20,17 @@ small{color:var(--mut)}
 .tag{display:inline-block;padding:2px 8px;border-radius:20px;border:1px solid var(--ln);font-size:.8rem}
 #msg{color:#ff9d8f;min-height:1.5em}
 .ok{color:#8fd19e}
-</style><link rel="manifest" href="manifest.json">
+</style><link rel="manifest" href="manifest-gestao.json">
 <meta name="theme-color" content="#0b0b0d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Agenda Barbeiro">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-title" content="Gestão">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-gestao-192.png">
+<link rel="apple-touch-icon" href="icon-gestao-512.png">
 </head><body>
 <main>
-<h1>Gestão de parceiros</h1>
+<img id="logogest" src="logo-gestao.png" alt="Logo" style="display:block;width:120px;height:120px;object-fit:contain;margin:0 auto 10px;border-radius:18px"><h1>Gestão de parceiros</h1>
+<label>Logo da gestão<input type="file" id="glogo" accept="image/*"></label>
 
 <section id="entrar" hidden>
  <input id="em" type="email" placeholder="E-mail de administrador">
@@ -124,5 +125,18 @@ $("sair").onclick=async()=>{await SB.auth.signOut();mostra("entrar")};
  if(session)carregar();else mostra("entrar");
 })();
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+(async()=>{const r=await SB.rpc("super_logo_ler"); if(r&&r.data) document.getElementById("logogest").src=r.data;})();
+document.getElementById("glogo").onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const img=new Image(); img.src=URL.createObjectURL(f); await img.decode();
+  const k=Math.min(1,400/img.width), c=document.createElement("canvas");
+  c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  const data=c.toDataURL("image/png");
+  const r=await SB.rpc("super_logo_salvar",{p_logo:data});
+  if(r.error||!r.data) return alert("Não foi possível salvar a logo da gestão.");
+  document.getElementById("logogest").src=data; alert("Logo da gestão salva.");
+};
+</script>
 </body></html>

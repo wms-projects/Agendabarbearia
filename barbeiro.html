@@ -79,13 +79,13 @@ header{text-align:center}
 
 /* iPhone dá zoom automático em campos com letra menor que 16px: fixa 16px */
 input,select,textarea{font-size:16px!important}
-</style><link rel="manifest" href="manifest.json">
+</style><link rel="manifest" href="manifest-barbeiro.json">
 <meta name="theme-color" content="#0b0b0d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Agenda Barbeiro">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-title" content="Painel Barbeiro">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-barbeiro-192.png">
+<link rel="apple-touch-icon" href="icon-barbeiro-512.png">
 </head><body>
 <div class="pole"></div>
 <main>
@@ -132,7 +132,7 @@ function topo(){
  if(!B){$("nome").textContent="Barbearia não encontrada";return}
  $("nome").textContent=B.nome;
  document.documentElement.style.setProperty("--c",B.cor||"#d4a24c");
- $("logo").innerHTML=B.logo?`<img src="${B.logo}" alt="Logo">`:"💈";
+ $("logo").innerHTML=B.logo_barbeiro?`<img src="${B.logo_barbeiro}" alt="Logo">`:`<img src="logo-barbeiro.png" alt="Logo">`;
 }
 async function carregarBarb(){
  const {data:ud,error:ue}=await SB.auth.getUser();
@@ -451,7 +451,8 @@ function pAjustes(){
  <label>Intervalo dos horários<select id="a_int"><option value="10" ${B.intervalo==10?"selected":""}>10 minutos</option><option value="20" ${(B.intervalo||20)==20?"selected":""}>20 minutos</option><option value="30" ${B.intervalo==30?"selected":""}>30 minutos</option></select></label>
  <p><small>Dias de funcionamento da barbearia</small></p>
  <div style="display:flex;flex-wrap:wrap;gap:8px">${["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"].map((n,d)=>`<label style="flex:1 0 auto"><input type="checkbox" class="a_dia" value="${d}" ${(B.dias||[1,2,3,4,5,6]).includes(d)?"checked":""}>${n}</label>`).join("")}</div>
- <label>Logo<input type="file" id="a_logo" accept="image/*"></label>
+ <label>Logo da tela da cliente<input type="file" id="a_logo" accept="image/*"></label>
+ <label>Logo do painel do barbeiro<input type="file" id="a_logo_bar" accept="image/*"></label>
  <label>Fotos dos cortes (até 4)<input type="file" id="a_fotos" accept="image/*" multiple></label>
  <button class="p" id="a_ok">Salvar ajustes</button>`;
  $("a_ok").onclick=async()=>{
@@ -463,7 +464,13 @@ function pAjustes(){
   if(error)return aviso("Erro ao salvar: "+error.message);
   Object.assign(B,up);topo();aviso("Ajustes salvos.");
  };
- $("a_logo").onchange=async e=>{
+ $("a_logo_bar").onchange=async e=>{
+  const logo_barbeiro=(await small(e.target.files[0],500)).toDataURL("image/png");
+  const {error}=await SB.from("barbearias").update({logo_barbeiro}).eq("id",B.id);
+  if(error)return aviso("Erro ao salvar logo: "+error.message);
+  B.logo_barbeiro=logo_barbeiro;topo();aviso("Logo do painel salva.");
+};
+$("a_logo").onchange=async e=>{
   if(!e.target.files[0])return;
   const logo=(await small(e.target.files[0],500)).toDataURL("image/png");
   await SB.from("barbearias").update({logo}).eq("id",B.id);

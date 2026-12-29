@@ -1,0 +1,27 @@
+{
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0b0d",
+  "theme_color": "#0b0b0d",
+  "lang": "pt-BR",
+  "scope": "./",
+  "name": "Gestão da Barbearia",
+  "short_name": "Gestão da Barbearia",
+  "description": "Gestão da Barbearia",
+  "start_url": "./super.html",
+  "id": "./super.html",
+  "icons": [
+    {
+      "src": "icon-gestao-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-gestao-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
