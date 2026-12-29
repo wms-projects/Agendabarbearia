@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Gestão</title>
+<style>
+:root{--c:#d4a24c;--bg:#14161b;--card:#1f232b;--tx:#f3efe6;--mut:#a9a69d;--ln:#363b46;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:18px}
+h1,h2{margin:8px 0}
+input,select,textarea,button{font:inherit;width:100%;padding:10px;margin-top:6px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}
+button{cursor:pointer}
+.p{background:var(--c);border-color:var(--c);color:#14161b;font-weight:600}
+.perigo{background:#3a1010;border-color:#7a2a2a;color:#ffb3b3}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-top:10px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;margin-top:8px;color:var(--mut);font-size:.9rem}
+small{color:var(--mut)}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;border:1px solid var(--ln);font-size:.8rem}
+#msg{color:#ff9d8f;min-height:1.5em}
+.ok{color:#8fd19e}
+</style></head><body>
+<main>
+<h1>Gestão de parceiros</h1>
+
+<section id="entrar" hidden>
+ <input id="em" type="email" placeholder="E-mail de administrador">
+ <input id="sn" type="password" placeholder="Senha">
+ <button class="p" id="go">Entrar</button>
+</section>
+
+<section id="painel" hidden>
+ <div class="kpis" id="resumo"></div>
+ <h2>Barbearias</h2>
+ <div id="lista"></div>
+ <button id="sair" style="background:none;color:var(--mut);border:none;margin-top:14px">Sair</button>
+</section>
+
+<p id="msg" role="status"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const SB=supabase.createClient("https://bububoqftrsdhhcdrpfz.supabase.co","sb_publishable_BpAxSPz4Ic_w1BVtQaBp2w_th5g5JSd");
+const $=i=>document.getElementById(i);
+const aviso=(t,ok=false)=>{$("msg").textContent=t;$("msg").className=ok?"ok":""};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const brl=v=>"R$ "+Number(v||0).toFixed(2).replace(".",",");
+const hojeISO=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const mais30=d=>{const x=new Date(d+"T12:00");x.setDate(x.getDate()+30);return x.toISOString().slice(0,10)};
+const br=d=>d?String(d).split("-").reverse().join("/"):"-";
+const mostra=id=>["entrar","painel"].forEach(x=>$(x).hidden=x!==id);
+
+async function entrar(){
+ aviso("");
+ const {error}=await SB.auth.signInWithPassword({email:$("em").value.trim(),password:$("sn").value});
+ if(error)return aviso("E-mail ou senha incorretos.");
+ carregar();
+}
+async function carregar(){
+ const {data:lista,error}=await SB.rpc("super_listar");
+ if(error){
+  if(String(error.message).includes("ACESSO_NEGADO")){await SB.auth.signOut();mostra("entrar");return aviso("Esta conta não é de administrador.")}
+  return aviso("Erro: "+error.message);
+ }
+ mostra("painel");
+ const L=lista||[];
+ const ativas=L.filter(x=>x.status!=="suspensa");
+ const barbeiros=ativas.reduce((s,x)=>s+(x.barbeiros||0),0);
+ const receita=ativas.reduce((s,x)=>s+Number(x.assinatura_valor||0),0);
+ const vencidas=L.filter(x=>x.vencimento&&x.vencimento<hojeISO()&&x.status!=="suspensa").length;
+ const suspensas=L.length-ativas.length;
+ $("resumo").innerHTML=`<div class="card"><small>Barbearias</small><h2>${L.length}</h2></div>
+  <div class="card"><small>Ativas</small><h2>${ativas.length}</h2></div>
+  <div class="card"><small>Barbeiros ativos</small><h2>${barbeiros}</h2></div>
+  <div class="card"><small>Receita mensal</small><h2>${brl(receita)}</h2></div>
+  <div class="card"><small>Suspensas</small><h2>${suspensas}</h2></div>
+  <div class="card"><small>Assinaturas vencidas</small><h2>${vencidas}</h2></div>`;
+ $("lista").innerHTML=L.map(x=>`<div class="card">
+  <b>${esc(x.nome)}</b> <span class="tag">${esc(x.status||"ativa")}</span><br>
+  <small>${x.barbeiros||0} barbeiros · ${x.agendamentos||0} agendamentos · faturamento ${brl(x.faturamento)}</small>
+  <label>Valor da assinatura (R$)<input data-v="${x.id}" type="number" step="0.01" value="${x.assinatura_valor||0}"></label>
+  <label>Data de adesão<input data-a="${x.id}" type="date" value="${x.adesao||""}"></label>
+  <label>Vencimento (vazio = 30 dias após a adesão)<input data-d="${x.id}" type="date" value="${x.vencimento||""}"></label>
+  <label>Forma de pagamento<input data-f="${x.id}" value="${esc(x.forma_pagto||"")}"></label>
+  <label>Observação<textarea data-o="${x.id}" rows="2">${esc(x.obs||"")}</textarea></label>
+  <label>Status<select data-s="${x.id}"><option value="ativa" ${x.status!=="suspensa"?"selected":""}>ativa</option><option value="suspensa" ${x.status==="suspensa"?"selected":""}>suspensa</option></select></label>
+  <button class="p" data-save="${x.id}">Salvar</button>
+  <button class="perigo" data-del="${x.id}">Excluir barbearia</button>
+ </div>`).join("")||"<p>Nenhuma barbearia cadastrada.</p>";
+
+ document.querySelectorAll("[data-save]").forEach(btn=>btn.onclick=async()=>{
+  const id=btn.dataset.save;
+  let venc=$("lista").querySelector(`[data-d="${id}"]`).value;
+  const adesao=$("lista").querySelector(`[data-a="${id}"]`).value||null;
+  if(!venc&&adesao)venc=mais30(adesao);
+  const {data:ok,error}=await SB.rpc("super_salvar",{p_id:id,
+   p_status:$("lista").querySelector(`[data-s="${id}"]`).value,
+   p_valor:Number($("lista").querySelector(`[data-v="${id}"]`).value)||0,
+   p_adesao:adesao,p_venc:venc||null,
+   p_forma:$("lista").querySelector(`[data-f="${id}"]`).value.trim(),
+   p_obs:$("lista").querySelector(`[data-o="${id}"]`).value.trim()});
+  if(error||!ok)return aviso("Não foi possível salvar: "+(error?error.message:""));
+  aviso("Dados salvos.",true);carregar();
+ });
+ document.querySelectorAll("[data-del]").forEach(btn=>btn.onclick=async()=>{
+  if(btn.textContent!=="Confirmar exclusão"){btn.textContent="Confirmar exclusão";return}
+  const {data:ok,error}=await SB.rpc("super_excluir",{p_id:btn.dataset.del});
+  if(error||!ok)return aviso("Não foi possível excluir: "+(error?error.message:""));
+  aviso("Barbearia excluída.",true);carregar();
+ });
+}
+$("go").onclick=entrar;
+$("sair").onclick=async()=>{await SB.auth.signOut();mostra("entrar")};
+(async()=>{
+ const {data:{session}}=await SB.auth.getSession();
+ if(session)carregar();else mostra("entrar");
+})();
+</script>
+</body></html>
