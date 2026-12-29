@@ -171,7 +171,7 @@ input,select,textarea{font-size:16px!important}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Barbearia">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-cliente-192.png">
-<link rel="apple-touch-icon" href="icon-cliente-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-cliente.png">
 </head><body>
 
 <main>
@@ -232,10 +232,11 @@ function topo(){
  $("fotos").innerHTML=(B.fotos||[]).map(f=>`<img src="${f}" alt="Trabalho">`).join("");
 }
 async function carregar(){
- const q=new URLSearchParams(location.search).get("b");
+ let q=new URLSearchParams(location.search).get("b");
+ if(q){try{localStorage.setItem("bb_id",q)}catch(e){}}else{try{q=localStorage.getItem("bb_id")}catch(e){}}
  let data=null;
  if(q){const r=await SB.rpc("ler_barbearia",{p_id:q});data=r.data;}
- B=data||null;gerarSL();topo();
+ B=data||null;gerarSL();topo();atualizaIcone();
 }
 const aberto=(d,h)=>(B.dias||[1,2,3,4,5,6]).includes(new Date(d+"T12:00").getDay())&&h>=B.ini&&h<B.fim;
 
@@ -443,5 +444,23 @@ function produtos(){
  if(eu&&B)menu();else login();
 })();
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+function atualizaIcone(){
+ if(!B) return;
+ document.title=B.nome||document.title;
+ const mt=document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(mt) mt.content=B.nome||"Barbearia";
+ if(!B.logo) return;
+ const img=new Image();
+ img.onload=()=>{
+  const c=document.createElement("canvas"); c.width=180; c.height=180;
+  const x=c.getContext("2d"); x.fillStyle="#0b0b0d"; x.fillRect(0,0,180,180);
+  const k=Math.min(180/img.width,180/img.height), w=img.width*k, hh=img.height*k;
+  x.drawImage(img,(180-w)/2,(180-hh)/2,w,hh);
+  let l=document.querySelector('link[rel="apple-touch-icon"]');
+  if(!l){l=document.createElement("link");l.rel="apple-touch-icon";document.head.appendChild(l)}
+  l.href=c.toDataURL("image/png");
+ };
+ img.src=B.logo;
+}
+</script>
 </body></html>
